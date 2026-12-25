@@ -3,6 +3,7 @@ import sys
 import time
 import logging
 from dotenv import load_dotenv
+from datetime import datetime
 
 # Desactivamos trazado interactivo y warnings de conteo de tokens antes de importar crewai
 os.environ["CREWAI_TRACING_ENABLED"] = "false"
@@ -79,9 +80,16 @@ task_analyst = Task(
     context=[task_monitor]
 )
 
+fecha_hoy = datetime.now().strftime("%Y-%m-%d")
+anio = datetime.now().year
+
 task_documenter = Task(
-    description="Redacta el ticket final en Markdown con secciones: Resumen, Causa Raíz y Acción Recomendada.",
-    expected_output="Ticket de incidencia formateado en Markdown.",
+    description=(
+        "Redacta el ticket final en Markdown con secciones: Resumen, Causa Raíz y Acción Recomendada. "
+        f"Usa exactamente el ID de incidencia 'INC-{anio}-001' (fecha: {fecha_hoy}). "
+        "No inventes otros años ni fechas."
+    ),
+    expected_output=f"Ticket de incidencia INC-{anio}-001 formateado en Markdown.",
     agent=documenter_agent,
     context=[task_analyst]
 )

@@ -2,6 +2,7 @@ import asyncio
 import os
 import sys
 import time
+from datetime import datetime
 from dotenv import load_dotenv
 from autogen_agentchat.agents import AssistantAgent
 from autogen_agentchat.teams import RoundRobinGroupChat
@@ -51,15 +52,19 @@ analyst_agent = AssistantAgent(
     ),
 )
 
+fecha_hoy = datetime.now().strftime("%Y-%m-%d")
+anio = datetime.now().year
+
 documenter_agent = AssistantAgent(
     name="DocumenterAgent",
     model_client=model_client,
     system_message=(
         "Eres un documentador NOC. A partir del diagnóstico del AnalystAgent, redacta únicamente "
-        "un ticket de incidencia breve y estructurado en Markdown con: Resumen, Causa Raíz y Acción Recomendada."
+        "un ticket de incidencia breve y estructurado en Markdown con: Resumen, Causa Raíz y Acción Recomendada. "
+        f"Usa exactamente el ID de incidencia 'INC-{anio}-001' (fecha: {fecha_hoy}). "
+        "No inventes otros años ni fechas."
     ),
 )
-
 # 3. Orquestación lineal secuencial (1 mensaje inicial + 3 turnos de agentes = 4 mensajes)
 async def main():
     start_time = time.time()

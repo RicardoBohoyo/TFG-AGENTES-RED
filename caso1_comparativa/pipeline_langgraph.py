@@ -1,6 +1,7 @@
 import os
 import sys
 import time
+from datetime import datetime
 from typing import TypedDict
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
@@ -47,10 +48,14 @@ def analyst_node(state: NetworkPipelineState) -> dict:
 def documenter_node(state: NetworkPipelineState) -> dict:
     """Agente 3: Redacta un ticket estructurado para el equipo de operaciones."""
     print("[3/3] Agente Documentador generando ticket de incidencia...")
+    fecha_hoy = datetime.now().strftime("%Y-%m-%d")
+    anio = datetime.now().year
     prompt = (
         "Eres un operador de NOC. Redacta un ticket de incidencia breve y estructurado en Markdown "
-        "(con Resumen, Causa Raíz y Acción Recomendada) a partir de este diagnóstico:\n\n"
-        f"{state['diagnosis']}"
+        "(con Resumen, Causa Raíz y Acción Recomendada). "
+        f"Usa exactamente el ID de incidencia 'INC-{anio}-001' (fecha: {fecha_hoy}). "
+        "No inventes otros años ni fechas.\n\n"
+        f"Diagnóstico:\n{state['diagnosis']}"
     )
     response = llm.invoke(prompt)
     return {"final_ticket": response.text}
